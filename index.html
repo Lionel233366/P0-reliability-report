@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P0 整机可靠性试验报告</title>
+<style>
+:root {
+  --primary: #1e3a5f;
+  --accent: #0ea5e9;
+  --accent2: #6366f1;
+  --bg: #f0f4f8;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --text2: #64748b;
+  --red: #dc2626;
+  --orange: #ea580c;
+  --green: #16a34a;
+  --yellow: #ca8a04;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+
+/* === HEADER with animated gradient === */
+.header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 40%, #0c4a6e 70%, #164e63 100%);
+  padding: 48px 40px 40px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content:'';position:absolute;top:-100px;right:-100px;width:400px;height:400px;
+  background:radial-gradient(circle,rgba(99,102,241,0.2),transparent 70%);border-radius:50%;
+  animation: pulse 4s ease-in-out infinite alternate;
+}
+.header::after {
+  content:'';position:absolute;bottom:-80px;left:10%;width:300px;height:300px;
+  background:radial-gradient(circle,rgba(14,165,233,0.15),transparent 70%);border-radius:50%;
+  animation: pulse 5s ease-in-out infinite alternate-reverse;
+}
+@keyframes pulse { 0%{transform:scale(1);opacity:0.5;} 100%{transform:scale(1.2);opacity:1;} }
+.header h1 { font-size:28px; font-weight:700; position:relative; z-index:1; }
+.header .sub { color:rgba(255,255,255,0.6); font-size:13px; margin-top:5px; position:relative; z-index:1; }
+
+.container { max-width:1500px; margin:0 auto; padding:24px 32px; }
+
+/* === SECTION TITLE === */
+.stitle {
+  font-size:16px; font-weight:700; color:var(--primary);
+  margin:32px 0 14px; padding-left:12px;
+  border-left:4px solid var(--accent);
+  display:flex; align-items:center; gap:8px;
+}
+
+/* === KPI CARDS with hover glow === */
+.kpi-row { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:24px; }
+.kpi {
+  background:var(--card); border:1px solid var(--border); border-radius:10px;
+  padding:18px 14px; text-align:center;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  cursor:default;
+}
+.kpi:hover {
+  transform:translateY(-4px);
+  box-shadow: 0 8px 24px rgba(14,165,233,0.12);
+  border-color: var(--accent);
+}
+.kpi .num { font-size:32px; font-weight:800; line-height:1.1; }
+.kpi .num.red { color:var(--red); }
+.kpi .num.blue { color:var(--accent); }
+.kpi .num.green { color:var(--green); }
+.kpi .num.orange { color:var(--orange); }
+.kpi .lbl { font-size:11px; color:var(--text2); margin-top:4px; }
+.kpi .sub { font-size:10px; color:#94a3b8; margin-top:2px; }
+
+/* === ALERT === */
+.alert {
+  background:linear-gradient(135deg,#fef3c7,#fffbeb); border:1px solid #fcd34d;
+  border-radius:8px; padding:14px 18px; margin:16px 0; font-size:12.5px; color:#92400e;
+}
+
+/* === INSIGHT GRID === */
+.igrid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0; }
+.icard {
+  background:var(--card); border:1px solid var(--border); border-radius:10px; padding:20px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.icard:hover { transform:translateY(-2px); box-shadow:0 4px 16px rgba(0,0,0,0.06); }
+.icard h3 { font-size:13px; color:var(--primary); margin-bottom:12px; font-weight:600; }
+.icard .note { font-size:11px; color:var(--text2); margin-top:10px; padding:8px; background:#f8fafc; border-radius:6px; }
+
+/* === BARS === */
+.bar-row { display:flex; align-items:center; margin-bottom:7px; }
+.bar-lbl { width:130px; font-size:11.5px; color:var(--text2); text-align:right; padding-right:10px; flex-shrink:0; }
+.bar-track { flex:1; height:20px; background:#f1f5f9; border-radius:5px; overflow:hidden; }
+.bar-fill {
+  height:100%; border-radius:5px; display:flex; align-items:center;
+  padding-left:8px; font-size:10px; color:#fff; font-weight:600;
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+.bar-fill.red { background:linear-gradient(90deg,#ef4444,#f87171); }
+.bar-fill.orange { background:linear-gradient(90deg,#f97316,#fb923c); }
+.bar-fill.blue { background:linear-gradient(90deg,#3b82f6,#60a5fa); }
+.bar-fill.green { background:linear-gradient(90deg,#22c55e,#4ade80); }
+.bar-fill.gray { background:linear-gradient(90deg,#94a3b8,#cbd5e1); }
+.bar-fill.purple { background:linear-gradient(90deg,#8b5cf6,#a78bfa); }
+.bar-fill.cyan { background:linear-gradient(90deg,#06b6d4,#22d3ee); }
+
+/* === LEG CARDS === */
+.leg-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; margin:14px 0; }
+.leg-card {
+  background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.leg-card:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(14,165,233,0.08); border-color:#bfdbfe; }
+.leg-hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.leg-nm { font-weight:600; font-size:12.5px; color:var(--primary); }
+.badge { font-size:10px; padding:2px 8px; border-radius:12px; font-weight:600; }
+.badge.pass { background:#dcfce7; color:var(--green); }
+.badge.partial { background:#ffedd5; color:var(--orange); }
+.badge.fail { background:#fee2e2; color:var(--red); }
+.trow { display:flex; align-items:center; gap:6px; padding:2px 0; font-size:12px; color:#475569; }
+.dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.dot.pass { background:#22c55e; }
+.dot.fail { background:#ef4444; }
+.dot.ongoing { background:#eab308; }
+.tag-sm { font-size:9px; background:#fef9c3; color:#a16207; padding:1px 5px; border-radius:3px; }
+
+/* === TOPIC PILLS === */
+.topics { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.pill {
+  background:var(--card); border:1px solid var(--border); border-radius:6px;
+  padding:7px 12px; font-size:12px; display:flex; align-items:center; gap:8px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.pill:hover { transform:translateY(-1px); box-shadow:0 3px 8px rgba(0,0,0,0.06); }
+.pill .cnt { background:#fee2e2; color:var(--red); font-weight:700; padding:1px 6px; border-radius:4px; font-size:11px; }
+.pill .cnt.med { background:#ffedd5; color:var(--orange); }
+
+/* === CONCLUSION === */
+.cgrid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0; }
+.cbox { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px 20px; transition:transform 0.2s,box-shadow 0.2s; }
+.cbox:hover { transform:translateY(-2px); box-shadow:0 4px 16px rgba(0,0,0,0.05); }
+.cbox.risk { border-top:3px solid var(--red); }
+.cbox.good { border-top:3px solid var(--green); }
+.cbox h3 { font-size:13px; margin-bottom:10px; }
+.cbox li { font-size:12px; color:#475569; margin-bottom:4px; list-style:none; }
+
+/* === TABLES - COMPACT === */
+.tw {
+  background:var(--card); border:1px solid var(--border); border-radius:10px;
+  overflow:hidden; margin:14px 0;
+  transition: box-shadow 0.2s;
+}
+.tw:hover { box-shadow:0 4px 16px rgba(0,0,0,0.05); }
+.tw-inner { overflow-x:auto; }
+.tw table { width:100%; border-collapse:collapse; font-size:11px; }
+.tw th {
+  background:linear-gradient(180deg,#f8fafc,#eef2f7);
+  font-weight:600; color:var(--primary);
+  padding:7px 6px; text-align:left;
+  border-bottom:2px solid var(--border);
+  white-space:nowrap; position:sticky; top:0; z-index:5;
+}
+.tw td {
+  padding:4px 6px;
+  border-bottom:1px solid #f1f5f9;
+  vertical-align:top;
+  color:#475569;
+  line-height:1.35;
+}
+.tw tr:hover td { background:#f8fafc; }
+.tw a { color:var(--accent); text-decoration:none; font-size:10.5px; }
+.tw a:hover { text-decoration:underline; }
+/* Empty cells get no padding */
+.tw td:empty { padding:2px; }
+
+/* Tags */
+.tag { display:inline-block; padding:1px 6px; border-radius:3px; font-size:10px; font-weight:600; white-space:nowrap; }
+.tag.fatal { background:#fee2e2; color:#b91c1c; }
+.tag.serious { background:#ffedd5; color:#c2410c; }
+.tag.normal { background:#fef9c3; color:#a16207; }
+.tag.pass { background:#dcfce7; color:#166534; }
+.tag.fail { background:#fee2e2; color:#991b1b; }
+
+.footer { text-align:center; color:var(--text2); font-size:11px; padding:24px 0; border-top:1px solid var(--border); margin-top:32px; }
+@media(max-width:900px){ .kpi-row{grid-template-columns:repeat(2,1fr);} .igrid,.cgrid{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>P0 整机可靠性试验报告</h1>
+  <div class="sub">Whole-Machine Reliability Test Report · 2026.04.14 — 2026.05.07 · 12 Legs · 30+ Samples</div>
+</div>
+
+<div class="container">
+
+<div class="stitle">📊 总体概况</div>
+<div class="kpi-row">
+  <div class="kpi"><div class="num blue">32</div><div class="lbl">试验项</div><div class="sub">覆盖12个Leg</div></div>
+  <div class="kpi"><div class="num red">40</div><div class="lbl">问题总数</div><div class="sub">涉及15台样机</div></div>
+  <div class="kpi"><div class="num orange">72.5%</div><div class="lbl">致命占比</div><div class="sub">29/40为致命</div></div>
+  <div class="kpi"><div class="num green">2/40</div><div class="lbl">已解决</div><div class="sub">解决率5%</div></div>
+  <div class="kpi"><div class="num blue">62.5%</div><div class="lbl">结构问题</div><div class="sub">25/40归属结构</div></div>
+</div>
+
+<div class="alert">
+  <strong>⚠️ 核心结论：</strong>膝关节线束（走线过紧+反复弯折断裂）是P0第一大系统性失效模式，累计8+台次复现。横跨环境运行/地面老化/支架老化/特技动作四类场景。验证方案（热缩管+皮膜油）5/4已启动。
+</div>
+
+<div class="stitle">🔬 问题深度分析</div>
+<div class="igrid">
+  <div class="icard" style="padding:18px 20px;">
+    <h3>按责任模块</h3>
+    <div style="display:flex;align-items:center;gap:24px;margin-top:14px;">
+      <svg width="140" height="140" viewBox="0 0 100 100" style="flex-shrink:0;">
+        <!-- Donut: 结构62.5%, 硬件15%, 软件12.5%, 其他10% -->
+        <circle cx="50" cy="50" r="38" fill="none" stroke="#fee2e2" stroke-width="16" stroke-dasharray="150 238.76" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="#ffedd5" stroke-width="16" stroke-dasharray="35.8 203" stroke-dashoffset="-150" transform="rotate(-90 50 50)"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="#dbeafe" stroke-width="16" stroke-dasharray="29.8 208.96" stroke-dashoffset="-185.8" transform="rotate(-90 50 50)"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="#e2e8f0" stroke-width="16" stroke-dasharray="23.88 214.88" stroke-dashoffset="-215.6" transform="rotate(-90 50 50)"/>
+        <text x="50" y="47" text-anchor="middle" font-size="14" font-weight="800" fill="#1e293b">40</text>
+        <text x="50" y="60" text-anchor="middle" font-size="7" fill="#64748b">问题总数</text>
+      </svg>
+      <div style="flex:1;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <div style="width:10px;height:10px;border-radius:2px;background:#ef4444;"></div>
+          <span style="font-size:12px;color:#1e293b;font-weight:500;flex:1;">结构</span>
+          <span style="font-size:12px;font-weight:700;color:#ef4444;">25</span>
+          <span style="font-size:10px;color:#94a3b8;">62.5%</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <div style="width:10px;height:10px;border-radius:2px;background:#f97316;"></div>
+          <span style="font-size:12px;color:#1e293b;font-weight:500;flex:1;">硬件</span>
+          <span style="font-size:12px;font-weight:700;color:#f97316;">6</span>
+          <span style="font-size:10px;color:#94a3b8;">15%</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <div style="width:10px;height:10px;border-radius:2px;background:#3b82f6;"></div>
+          <span style="font-size:12px;color:#1e293b;font-weight:500;flex:1;">软件</span>
+          <span style="font-size:12px;font-weight:700;color:#3b82f6;">5</span>
+          <span style="font-size:10px;color:#94a3b8;">12.5%</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:10px;height:10px;border-radius:2px;background:#94a3b8;"></div>
+          <span style="font-size:12px;color:#1e293b;font-weight:500;flex:1;">其他</span>
+          <span style="font-size:12px;font-weight:700;color:#94a3b8;">4</span>
+          <span style="font-size:10px;color:#94a3b8;">10%</span>
+        </div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px;">💡 结构承担2/3问题，膝关节走线设计和材料强度是核心改善点。</div>
+  </div>
+  <div class="icard" style="padding:14px 16px;">
+    <h3 style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">各Leg试验通过率<span style="font-size:10px;font-weight:400;color:#94a3b8;">按机器维度 | 机器无功能异常=通过</span></h3>
+<div style="display:flex;align-items:center;gap:10px;padding:4px 8px;background:#fff;border-radius:4px;">
+<svg width="24" height="24" style="flex-shrink:0;"><circle cx="12" cy="12" r="10" fill="none" stroke="#eee" stroke-width="2.5"/><circle cx="12" cy="12" r="10" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="75.4" stroke-dashoffset="75.4" stroke-linecap="round" transform="rotate(-90 12 12)"/></svg>
+<span style="width:120px;font-size:12px;font-weight:600;color:#1e293b;flex-shrink:0;">Leg1 环境运行</span>
+<span style="font-size:10px;color:#94a3b8;width:28px;flex-shrink:0;">4台</span>
+<div style="flex:1;height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden;min-width:60px;"><div style="width:0%;height:100%;background:#ef4444;border-radius:3px;"></div></div>
+<span style="font-size:10.5px;color:#ef4444;font-weight:700;width:32px;text-align:right;flex-shrink:0;">0%</span>
+<span style="font-size:10px;color:#94a3b8;width:90px;text-align:right;flex-shrink:0;">0台通过/4台异常</span>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:4px 8px;background:#fafbfc;border-radius:4px;">
+<svg width="24" height="24" style="flex-shrink:0;"><circle cx="12" cy="12" r="10" fill="none" stroke="#eee" stroke-width="2.5"/><circle cx="12" cy="12" r="10" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="75.4" stroke-dashoffset="50.518" stroke-linecap="round" transform="rotate(-90 12 12)"/></svg>
+<span style="width:120px;font-size:12px;font-weight:600;color:#1e293b;flex-shrink:0;">Leg2 环境存储</span>
+<span style="font-size:10px;color:#94a3b8;width:28px;flex-shrink:0;">3台</span>
+<div style="flex:1;height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden;min-width:60px;"><div style="width:33%;height:100%;background:#f59e0b;border-radius:3px;"></div></div>
+<span style="font-size:10.5px;color:#f59e0b;font-weight:700;width:32px;text-align:right;flex-shrink:0;">33%</span>
+<span style="font-size:10px;color:#94a3b8;width:90px;text-align:right;flex-shrink:0;">1台通过/2台异常</span>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:4px 8px;background:#fff;border-radius:4px;">
+<svg width="24" height="24" style="flex-shrink:0;"><circle cx="12" cy="12" r="10" fill="none" stroke="#eee" stroke-width="2.5"/><circle cx="12" cy="12" r="10" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="75.4" stroke-dashoffset="75.4" stroke-linecap="round" transform="rotate(-90 12 12)"/></svg>
+<span style="width:120px;font-size:12px;font-weight:600;color:#1e293b;flex-shrink:0;">Leg3 地面老化</span>
+<span style="font-size:10px;color:#94a3b8;width:28px;flex-shrink:0;">4台</span>
+<div style="flex:1;height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden;min-width:60px;"><div style="width:0%;height:100%;background:#ef4444;border-radius:3px;"></div></div>
+<span style="font-size:10.5px;color:#ef4444;font-weight:700;width:32px;text-align:right;flex-shrink:0;">0%</span>
+<span style="font-size:10px;color:#94a3b8;width:90px;text-align:right;flex-shrink:0;">0台通过/4台异常</span>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:4px 8px;background:#fafbfc;border-radius:4px;">
+<svg width="24" height="24" style="flex-shrink:0;"><circle cx="12" cy="12" r="10" fill="none" stroke="#eee" stroke-width="2.5"/><circle cx="12" cy="12" r="10" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="75.4" stroke-dashoffset="60.32000000000001" stroke-linecap="round" transform="rotate(-90 12 12)"/></svg>
+<span style="width:120px;font-size:12px;font-weight:600;color:#1e293b;flex-shrink:0;">Leg4 支架老化</span>
+<span style="font-size:10px;color:#94a3b8;width:28px;flex-shrink:0;">5台</span>
+<div style="flex:1;height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden;min-width:60px;"><div style="width:20%;height:100%;background:#f59e0b;border-radius:3px;"></div></div>
+<span style="font-size:10.5px;color:#f59e0b;font-weight:700;width:32px;text-align:right;flex-shrink:0;">20%</span>
+<span style="font-size:10px;color:#94a3b8;width:90px;text-align:right;flex-shrink:0;">1台通过/4台异常</span>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:4px 8px;background:#fff;border-radius:4px;">
+<svg width="24" height="24" style="flex-shrink:0;"><circle cx="12" cy="12" r="10" fill="none" stroke="#eee" stroke-width="2.5"/><circle cx="12" cy="12" r="10" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="75.4" stroke-dashoffset="56.550000000000004" stroke-linecap="round" transform="rotate(-90 12 12)"/></svg>
+<span style="width:120px;font-size:12px;font-weight:600;color:#1e293b;flex-shrink:0;">Leg5 特技动作</span>
+<span style="font-size:10px;color:#94a3b8;width:28px;flex-shrink:0;">12台</span>
+<div style="flex:1;height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden;min-width:60px;"><div style="width:25%;height:100%;background:#f59e0b;border-radius:3px;"></div></div>
+<span style="font-size:10.5px;color:#f59e0b;font-weight:700;width:32px;text-align:right;flex-shrink:0;">25%</span>
+<span style="font-size:10px;color:#94a3b8;width:90px;text-align:right;flex-shrink:0;">3台通过/9台异常</span>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:4px 8px;background:#fafbfc;border-radius:4px;">
+<svg width="24" height="24" style="flex-shrink:0;"><circle cx="12" cy="12" r="10" fill="none" stroke="#eee" stroke-width="2.5"/><circle cx="12" cy="12" r="10" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="75.4" stroke-dashoffset="75.4" stroke-linecap="round" transform="rotate(-90 12 12)"/></svg>
+<span style="width:120px;font-size:12px;font-weight:600;color:#1e293b;flex-shrink:0;">Leg6 飞跃试验</span>
+<span style="font-size:10px;color:#94a3b8;width:28px;flex-shrink:0;">3台</span>
+<div style="flex:1;height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden;min-width:60px;"><div style="width:0%;height:100%;background:#ef4444;border-radius:3px;"></div></div>
+<span style="font-size:10.5px;color:#ef4444;font-weight:700;width:32px;text-align:right;flex-shrink:0;">0%</span>
+<span style="font-size:10px;color:#94a3b8;width:90px;text-align:right;flex-shrink:0;">0台通过/3台异常</span>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:4px 8px;background:#fff;border-radius:4px;">
+<svg width="24" height="24" style="flex-shrink:0;"><circle cx="12" cy="12" r="10" fill="none" stroke="#eee" stroke-width="2.5"/><circle cx="12" cy="12" r="10" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="75.4" stroke-dashoffset="0.0" stroke-linecap="round" transform="rotate(-90 12 12)"/></svg>
+<span style="width:120px;font-size:12px;font-weight:600;color:#1e293b;flex-shrink:0;">Leg7 插拔与寿命</span>
+<span style="font-size:10px;color:#94a3b8;width:28px;flex-shrink:0;">3台</span>
+<div style="flex:1;height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden;min-width:60px;"><div style="width:100%;height:100%;background:#22c55e;border-radius:3px;"></div></div>
+<span style="font-size:10.5px;color:#22c55e;font-weight:700;width:32px;text-align:right;flex-shrink:0;">100%</span>
+<span style="font-size:10px;color:#94a3b8;width:90px;text-align:right;flex-shrink:0;">3台通过/0台异常</span>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:4px 8px;background:#fafbfc;border-radius:4px;">
+<svg width="24" height="24" style="flex-shrink:0;"><circle cx="12" cy="12" r="10" fill="none" stroke="#eee" stroke-width="2.5"/><circle cx="12" cy="12" r="10" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="75.4" stroke-dashoffset="24.882000000000005" stroke-linecap="round" transform="rotate(-90 12 12)"/></svg>
+<span style="width:120px;font-size:12px;font-weight:600;color:#1e293b;flex-shrink:0;">Leg8 沙坑水坑</span>
+<span style="font-size:10px;color:#94a3b8;width:28px;flex-shrink:0;">3台</span>
+<div style="flex:1;height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden;min-width:60px;"><div style="width:67%;height:100%;background:#22c55e;border-radius:3px;"></div></div>
+<span style="font-size:10.5px;color:#22c55e;font-weight:700;width:32px;text-align:right;flex-shrink:0;">67%</span>
+<span style="font-size:10px;color:#94a3b8;width:90px;text-align:right;flex-shrink:0;">2台通过/1台异常</span>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:4px 8px;background:#fff;border-radius:4px;">
+<svg width="24" height="24" style="flex-shrink:0;"><circle cx="12" cy="12" r="10" fill="none" stroke="#eee" stroke-width="2.5"/><circle cx="12" cy="12" r="10" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="75.4" stroke-dashoffset="24.882000000000005" stroke-linecap="round" transform="rotate(-90 12 12)"/></svg>
+<span style="width:120px;font-size:12px;font-weight:600;color:#1e293b;flex-shrink:0;">Leg9 插拔光老化</span>
+<span style="font-size:10px;color:#94a3b8;width:28px;flex-shrink:0;">3台</span>
+<div style="flex:1;height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden;min-width:60px;"><div style="width:67%;height:100%;background:#22c55e;border-radius:3px;"></div></div>
+<span style="font-size:10.5px;color:#22c55e;font-weight:700;width:32px;text-align:right;flex-shrink:0;">67%</span>
+<span style="font-size:10px;color:#94a3b8;width:90px;text-align:right;flex-shrink:0;">2台通过/1台异常</span>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:4px 8px;background:#fafbfc;border-radius:4px;">
+<svg width="24" height="24" style="flex-shrink:0;"><circle cx="12" cy="12" r="10" fill="none" stroke="#eee" stroke-width="2.5"/><circle cx="12" cy="12" r="10" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="75.4" stroke-dashoffset="0.0" stroke-linecap="round" transform="rotate(-90 12 12)"/></svg>
+<span style="width:120px;font-size:12px;font-weight:600;color:#1e293b;flex-shrink:0;">Leg10 盐雾</span>
+<span style="font-size:10px;color:#94a3b8;width:28px;flex-shrink:0;">3台</span>
+<div style="flex:1;height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden;min-width:60px;"><div style="width:100%;height:100%;background:#22c55e;border-radius:3px;"></div></div>
+<span style="font-size:10.5px;color:#22c55e;font-weight:700;width:32px;text-align:right;flex-shrink:0;">100%</span>
+<span style="font-size:10px;color:#94a3b8;width:90px;text-align:right;flex-shrink:0;">3台通过/0台异常</span>
+</div>
+
+    <div style="margin-top:8px;padding:7px 10px;background:#fef2f2;border-radius:5px;font-size:10.5px;color:#991b1b;border-left:3px solid #ef4444;">
+      <strong>Leg1/3/6通过率0%</strong> — 高温运行+地面老化+飞跃场景全军覆没。<strong>Leg7/10=100%</strong>，Leg8/9=67%表现较好。
+    </div>
+  </div>
+</div>
+
+<div class="igrid">
+  <div class="icard">
+    <h3>已确认根因 Top 5</h3>
+    <div class="bar-row"><div class="bar-lbl">膝关节走线过紧</div><div class="bar-track"><div class="bar-fill red" style="width:100%">4+台次</div></div></div>
+    <div class="bar-row"><div class="bar-lbl">膝关节线束破损</div><div class="bar-track"><div class="bar-fill red" style="width:75%">3+台次</div></div></div>
+    <div class="bar-row"><div class="bar-lbl">BMS过流保护</div><div class="bar-track"><div class="bar-fill orange" style="width:50%">2台次</div></div></div>
+    <div class="bar-row"><div class="bar-lbl">结构/材料强度不足</div><div class="bar-track"><div class="bar-fill orange" style="width:50%">2台次</div></div></div>
+    <div class="bar-row"><div class="bar-lbl">9588胶水失效</div><div class="bar-track"><div class="bar-fill purple" style="width:50%">2台次</div></div></div>
+    <div style="margin-top:10px;padding:8px 10px;background:#fff1f2;border-radius:5px;font-size:11px;color:#991b1b;font-weight:600;">
+      ⚠ 57.5% (23/40) 问题尚未定位根因 — 需加速分析闭环
+    </div>
+  </div>
+  <div class="icard">
+    <h3>专项问题聚焦</h3>
+    <div class="topics">
+      <div class="pill">线束弯折断裂 <span class="cnt">8</span></div>
+      <div class="pill">功能安全 <span class="cnt">4</span></div>
+      <div class="pill">原地起跳相关 <span class="cnt med">3</span></div>
+      <div class="pill">同步带/电机轴 <span class="cnt med">2</span></div>
+      <div class="pill">结构强度 <span class="cnt med">2</span></div>
+      <div class="pill">运动断电 <span class="cnt med">2</span></div>
+      <div class="pill">云台结构 <span class="cnt med">2</span></div>
+      <div class="pill">起身甩头 <span class="cnt med">2</span></div>
+    </div>
+    <div class="note">💡 线束专项占全部专项30%+，是影响面最广的系统性问题。</div>
+  </div>
+</div>
+
+<div class="stitle">🧪 各Leg试验结果</div>
+<div class="leg-grid">
+  <div class="leg-card"><div class="leg-hdr"><span class="leg-nm">Leg1 · 环境运行</span><span class="badge partial">4/6</span></div>
+    <div class="trow"><div class="dot pass"></div>低温运行48h+小角度老化</div>
+    <div class="trow"><div class="dot pass"></div>低温启动</div>
+    <div class="trow"><div class="dot fail"></div>高温运行100h+小角度老化</div>
+    <div class="trow"><div class="dot pass"></div>高温启动</div>
+    <div class="trow"><div class="dot pass"></div>温度循环18cycle</div>
+    <div class="trow"><div class="dot fail"></div>高温高湿运行96h</div>
+  </div>
+  <div class="leg-card"><div class="leg-hdr"><span class="leg-nm">Leg2 · 环境存储</span><span class="badge partial">1/3通过</span></div>
+    <div class="trow"><div class="dot pass"></div>高温存储</div>
+    <div class="trow"><div class="dot pass"></div>温度冲击</div>
+    <div class="trow"><div class="dot fail"></div>低温存储-40°C</div>
+    <div class="trow"><div class="dot pass"></div>交变湿热</div>
+    <div class="trow"><div class="dot fail"></div>高温高湿存储</div>
+  </div>
+  <div class="leg-card"><div class="leg-hdr"><span class="leg-nm">Leg3 · 地面老化</span><span class="badge fail">FAIL</span></div>
+    <div class="trow"><div class="dot fail"></div>地面老化(鹅卵石) <span class="tag-sm">进行中</span></div>
+  </div>
+  <div class="leg-card"><div class="leg-hdr"><span class="leg-nm">Leg4 · 支架老化</span><span class="badge partial">1/5通过</span></div>
+    <div class="trow"><div class="dot fail"></div>常温大+小角度支架老化</div>
+  </div>
+  <div class="leg-card"><div class="leg-hdr"><span class="leg-nm">Leg5 · 特技动作</span><span class="badge fail">3/12通过</span></div>
+    <div class="trow"><div class="dot fail"></div>原地起跳</div>
+    <div class="trow"><div class="dot fail"></div>空翻</div>
+  </div>
+  <div class="leg-card"><div class="leg-hdr"><span class="leg-nm">Leg6 · 飞跃试验</span><span class="badge fail">0/2</span></div>
+    <div class="trow"><div class="dot fail"></div>0.5m飞跃</div>
+    <div class="trow"><div class="dot fail"></div>楼梯飞跃</div>
+  </div>
+  <div class="leg-card"><div class="leg-hdr"><span class="leg-nm">Leg7 · 插拔与寿命</span><span class="badge pass">3/3 +1进行中</span></div>
+    <div class="trow"><div class="dot pass"></div>电池插拔</div>
+    <div class="trow"><div class="dot pass"></div>USB/Dongle插拔</div>
+    <div class="trow"><div class="dot fail"></div>轮子拆卸</div>
+    <div class="trow"><div class="dot pass"></div>镜片耐磨</div>
+    <div class="trow"><div class="dot ongoing"></div>开关寿命 <span class="tag-sm">进行中</span></div>
+  </div>
+  <div class="leg-card"><div class="leg-hdr"><span class="leg-nm">Leg8 · 沙坑/水坑</span><span class="badge partial">2/3</span></div>
+    <div class="trow"><div class="dot pass"></div>跑土坑</div>
+    <div class="trow"><div class="dot pass"></div>跑沙坑</div>
+    <div class="trow"><div class="dot fail"></div>跑水坑(8m/s失效)</div>
+  </div>
+  <div class="leg-card"><div class="leg-hdr"><span class="leg-nm">Leg9 · 插拔/光老化</span><span class="badge partial">2/3通过</span></div>
+    <div class="trow"><div class="dot fail"></div>保护盖插拔(622次断裂)</div>
+    <div class="trow"><div class="dot pass"></div>TF卡热插拔(松动不影响功能)</div>
+    <div class="trow"><div class="dot ongoing"></div>UV光老化 <span class="tag-sm">待P1</span></div>
+  </div>
+  <div class="leg-card"><div class="leg-hdr"><span class="leg-nm">Leg10 · 盐雾</span><span class="badge pass">PASS</span></div>
+    <div class="trow"><div class="dot pass"></div>盐雾试验(轻微腐蚀不影响)</div>
+  </div>
+  <div class="leg-card"><div class="leg-hdr"><span class="leg-nm">附加 · 跌落/碰撞</span><span class="badge partial">1/3</span></div>
+    <div class="trow"><div class="dot fail"></div>1m跌落(结构损伤)</div>
+    <div class="trow"><div class="dot pass"></div>碰撞2~5m/s</div>
+  </div>
+</div>
+
+<div class="stitle">📝 结论与下一步</div>
+<div class="cgrid">
+  <div class="cbox risk">
+    <h3 style="color:var(--red);">🔴 P1前必须解决</h3>
+    <ul>
+      <li>→ <strong>线束</strong>：膝关节走线重新设计，热缩管+皮膜油为临时方案</li>
+      <li>→ <strong>结构强度</strong>：小腿/外壳/焊接点在高动态场景失效</li>
+      <li>→ <strong>BMS</strong>：碰撞翻滚场景频繁断电，优化过流阈值</li>
+      <li>→ <strong>9588胶水</strong>：同步带轮轴脱落需更换固定方案</li>
+      <li>→ <strong>闭环</strong>：23/40问题(57.5%)未定位根因</li>
+    </ul>
+  </div>
+  <div class="cbox good">
+    <h3 style="color:var(--green);">🟢 验证通过(可进P1)</h3>
+    <ul>
+      <li>→ 低温运行/启动 -10°C</li>
+      <li>→ 高温启动/存储 50~70°C</li>
+      <li>→ 温度冲击/交变湿热</li>
+      <li>→ 电池/USB/镜片机械寿命</li>
+      <li>→ 沙坑/土坑低速运行</li>
+      <li>→ 正面碰撞2~5m/s</li>
+      <li>→ 盐雾(轻微腐蚀不影响)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- === SHEET 9 TABLE === -->
+<div class="stitle">📋 9. 问题分布（各Leg明细）</div>
+<div class="tw"><div class="tw-inner">
+<table>
+<thead><tr><th>leg</th><th>机器SSID</th><th>试验项</th><th>问题</th><th>完成</th><th>bug链接</th></tr></thead>
+<tbody>
+<tr><td>Leg1环境运行</td><td>0CD<br>0C6<br>09E</td><td>低温运行48h+小角度老化</td><td>无</td><td><span class="tag pass">✓ 完成</span></td><td>/</td></tr>
+<tr><td>Leg1环境运行</td><td>0CD<br>0C6<br>09E</td><td>低温启动</td><td>无</td><td><span class="tag pass">✓ 完成</span></td><td>/</td></tr>
+<tr><td>Leg1环境运行</td><td>0CD<br>0C6<br>09E</td><td>高温运行100h+小角度老化</td><td>1. 0C6： 运行23019次小角度老化后停止运行，检查发现线缆内部弯折断裂<br>2. 09E：运行1025cycle小角度老化后停止运行，检查发现线缆内部弯折断裂<br>3. 0CD：运行455min后太阳齿轴松脱，更换新电机后运行11886次停止运行，拆小腿后才能发现双绞线破损</td><td><span class="tag pass">✓ 完成</span></td><td>1. 线束破损专项<br><a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6983962635" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br><br>2. 同步带电机轴松脱专项<br><a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6983877373" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a></td></tr>
+<tr><td>Leg1环境运行</td><td>09E（增加热缩管）03C（减小张紧）<br>0CD（增加热缩管）</td><td>高温启动</td><td>无</td><td><span class="tag pass">✓ 完成</span></td><td>/</td></tr>
+<tr><td>Leg1环境运行</td><td>09E（增加热缩管）03C（减小张紧）<br>0CD（增加热缩管）</td><td>温度循环运行18cycle+小角度老化</td><td>无</td><td><span class="tag pass">✓ 完成</span></td><td>/</td></tr>
+<tr><td>Leg1环境运行</td><td>09E（增加热缩管）03C（减小张紧）<br>0CD（增加热缩管）</td><td>高温高湿运行96h+小角度老化</td><td>1. 09E：小角度老化2775 cycle后右轮电机失联<br>2. 03C：小角度老化137 cycle后右轮电机失联</td><td><span class="tag pass">✓ 完成</span></td><td>线束破损专项<br><a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6983962635" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a></td></tr>
+<tr><td>Leg2环境存储</td><td>096<br>0BC<br>0CA</td><td>高温存储</td><td>无</td><td><span class="tag pass">✓ 完成</span></td><td>/</td></tr>
+<tr><td>Leg2环境存储</td><td>096<br>0BC<br>0CA</td><td>温度冲击</td><td>无</td><td><span class="tag pass">✓ 完成</span></td><td>/</td></tr>
+<tr><td>Leg2环境存储</td><td>096<br>0BC<br>0CA</td><td>低温存储</td><td>1. 0BC：初始无法上电，常温静置3h后正常运行，链路功能ok<br>2. 096：始终无法上电</td><td><span class="tag pass">✓ 完成</span></td><td>0BC低温无法上电问题：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6983991116" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a></td></tr>
+<tr><td>Leg2环境存储</td><td>0BC<br>0CA</td><td>交变湿热</td><td>无</td><td><span class="tag pass">✓ 完成</span></td><td></td></tr>
+<tr><td>Leg2环境存储</td><td>0BC<br>0CA</td><td>高温高湿存储</td><td>0CA：整机插上电池可以充电，但是无法开机，无法进行链路检测以及运动性能检测</td><td><span class="tag pass">✓ 完成</span></td><td>0CA高温高湿无法开机问题：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6984004557" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a></td></tr>
+<tr><td>Leg3地面老化</td><td>0C5<br>0C1<br>0D2<br>071</td><td>地面老化</td><td>1. 0C5发生2次断电+运行12天无法起身，左小腿拆开后发现电源线有破皮<br>2. 0D2发生2次断电+一次风扇不出风<br>3. 0C1发生1次断电<br>4. 071发生13次断电，拆机检查发现左膝到功率板红黑线破皮<br>5. 0C1和0D2小腿卡住防护网后，强制后退和空翻都会导致断电</td><td><span class="tag fail">进行中</span></td><td>1. 试验时自动断电问题：<a href="<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6984013717" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a>" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a><br>2. 线束破损专项：<br><a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6983962635" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br>3. 风扇不出风（SD卡槽结构断裂）：<a href="<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6984013717" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a>" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a><br>4. 强制断电问题：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6984011359" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a></td></tr>
+<tr><td>Leg4支架老化</td><td>0B1<br>01F<br>0C9<br>0C6<br>0A3（增加热缩管）</td><td>常温大角度+小角度支架老化</td><td>1. 0C9：大角度10000次+小角度39144次右轮电机失联，拆机发现线束破皮<br>2. 01F：<br>-- 10000次大支架老化+ 18513次小角度老化后右小腿无法闭合，拆机发现线束破皮；<br>-- 试验中检查发现上电后电池灯珠不亮，重启恢复<br>3. 0B1：10000次大角度老化后右腿太阳齿轴脱落，新髋电机进行4506次大角度老化后依然脱落<br>4. 0A3（增加热缩管）：2026/4/25 大角度摸底5000次，4500个循环后RW失联，拆机发现线束破皮</td><td><span class="tag pass">✓ 完成</span></td><td>1. 线束破损专项<br><a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6983962635" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br><br>2. 同步带电机轴松脱专项<br><a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6983877373" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a><br><br>3. 电池灯珠不亮：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6983914878" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a></td></tr>
+<tr><td>Leg5特技动作寿命</td><td>012<br>053<br>057<br>025<br>03A<br>016<br>0A3<br>0C6<br>0A5</td><td>原地起跳</td><td>1. 0A3线束断裂问题：13313次跳起后左腿线束损伤<br>2. 057、0A5小腿顶部结构件断裂<br>3. 016、0A3跳跃523、19530次后太阳齿轴松脱<br>4. 012、053、057都有出现跳跃后，小腿夹角突然变小，机身站立时整机高度突然向下的问题<br>5. 0A3、0A5存在出现跳跃后，单侧小腿卡滞现象，导致电机侧翻。侧翻后电机角度检查无问题<br>6. 0A5收纳状态起身时，云台快速甩头大腿，无法起身<br>7. 0A3机器跳跃7800次后，小腿无法伸缩，检查发现超温，不断电时右小腿收纳阻力很大<br>8. 053跳跃2200次后磕地大腿焊接位置开裂</td><td><span class="tag pass">✓ 完成</span></td><td>1. 线束破损专项：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6983962635" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br>2. 小腿顶部结构件断裂专项：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6941981008" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br>3. 太阳齿轴松脱专项：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6936541485" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br>4. 整机高度突然变低专项：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6943351095" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br>5. 跳跃一定次数后小腿卡滞专项：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6955577165" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br>6. 起身云台快速旋转打腿专项：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6955650621" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br>7. 0A3超温后不断电时右小腿收纳阻力很大：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6955634611" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br>8. 跳跃后大腿焊接位置开裂：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6941322185" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a></td></tr>
+<tr><td>Leg5特技动作寿命</td><td>09F<br>02A<br>0D2</td><td>空翻</td><td>09F：空翻52次和192次，轮胎磨损都很严重<br>02A：空翻200次后齿轮箱卡滞，线束卷入转子内和转子干涉，线束破皮<br>0D2：4%电量侧空翻右小腿断裂</td><td><span class="tag pass">✓ 完成</span></td><td>1. 09F：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6983963669" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a><br>2. 02A：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6983910390" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a><br>3. 低电量空翻直接磕地：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6983963158" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a></td></tr>
+<tr><td>Leg6飞跃试验</td><td>0DB<br>0B9</td><td>0.5m飞跃</td><td>0DB: 第29次飞跃右目后方螺丝脱落<br>0B9：第33次飞跃左目外壳破裂</td><td><span class="tag pass">✓ 完成</span></td><td><a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6983967825" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a></td></tr>
+<tr><td>Leg6飞跃试验</td><td>035</td><td>楼梯飞跃</td><td>1. 云台内部风扇电流声(风扇不工作)<br>2. 收纳状态起身时，云台快速甩头大腿，无法起身</td><td><span class="tag pass">✓ 完成</span></td><td>1. 风扇不工作：<a href="<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6955535691" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a>" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br>2. 无法起身：<a href="<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6955535691" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a>" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a></td></tr>
+<tr><td>Leg7</td><td>0F4<br>00A<br>0A1</td><td>电池插拔</td><td>无</td><td><span class="tag pass">✓ 完成</span></td><td>/</td></tr>
+<tr><td>Leg7</td><td>0F4<br>00A<br>0A1</td><td>USB插拔/dongle插拔</td><td>无</td><td><span class="tag pass">✓ 完成</span></td><td>/</td></tr>
+<tr><td>Leg7</td><td>0F4<br>00A<br>0A1</td><td>轮子拆卸</td><td>拆卸361次后因为太难拆卸，继续一个实验</td><td><span class="tag pass">✓ 完成</span></td><td>/</td></tr>
+<tr><td>Leg7</td><td>0F4<br>00A<br>0A1</td><td>镜片耐磨</td><td>无</td><td><span class="tag pass">✓ 完成</span></td><td>/</td></tr>
+<tr><td>Leg7</td><td>0F4<br>00A<br>0A1</td><td>开关寿命测试</td><td>进行中@Sirius.li(李建宇)</td><td><span class="tag fail">进行中</span></td><td>/</td></tr>
+<tr><td>Leg8沙坑土坑水坑</td><td>09C</td><td>跑土坑</td><td>正常跑完，摩擦力、麦克风、主摄解析力、双目标定工站PASS，拆机报告需要@李力奇评估P0沙坑土坑拆机报告</td><td><span class="tag pass">✓ 完成</span></td><td>/</td></tr>
+<tr><td>Leg8沙坑土坑水坑</td><td>0AA</td><td>跑沙坑</td><td>正常跑完，摩擦力、麦克风、主摄解析力、双目标定工站PASS，，拆机报告需要@李力奇评估P0沙坑土坑拆机报告</td><td><span class="tag pass">✓ 完成</span></td><td>/</td></tr>
+<tr><td>Leg8沙坑土坑水坑</td><td>0DF</td><td>跑水坑</td><td>2m/s和5m/s各自跑了4min功能无异常，8m/s运行1分30s后机器可以开机，但无法站立，运动性能完全丧失</td><td><span class="tag pass">✓ 完成</span></td><td><a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6984053960" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a></td></tr>
+<tr><td>Leg9插拔和光老化试验</td><td>0DE<br>076<br>0B4</td><td>保护盖反复插拔</td><td>0B4：622次装卸后固定柱断裂（卡住后向上拔出，没有太大力）</td><td><span class="tag pass">✓ 完成</span></td><td><a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6984018989" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a></td></tr>
+<tr><td>Leg9插拔和光老化试验</td><td>0DE<br>076<br>0B4</td><td>TF卡热插拔</td><td>- 076：300次拔插后卡槽松动，不影响链路<br>- 0DE：86次拔插后卡槽松动，不影响链路</td><td><span class="tag pass">✓ 完成</span></td><td>/</td></tr>
+<tr><td>Leg9插拔和光老化试验</td><td>0DE<br>076<br>0B4</td><td>UV光老化测试</td><td>结构使用改性材料，需要等到P1进行验证</td><td><span class="tag fail">进行中</span></td><td>/</td></tr>
+<tr><td>Leg10盐雾测试</td><td>0C7<br>0D8<br>0DD</td><td>盐雾试验</td><td>0C7：USB口处出现异色，轮电机镭雕处出现腐蚀，其余无异常<br>0D8：USB口处出现异色，轮电机镭雕处出现腐蚀，其余无异常<br>0DD：USB口处出现异色，轮电机镭雕处出现腐蚀，其余无异常</td><td><span class="tag pass">✓ 完成</span></td><td>暂无bug单，结构确认正常，硬件部分交给@Sirius.li(李建宇)检查</td></tr>
+<tr><td>楼梯飞跃</td><td>34</td><td>1m跌落</td><td>跌落后拆机，问题如下：<br>1. 1pcs云台固定螺钉侧边结构件受损<br>2. 云台下壳对称两端结构受损<br>3. 云台上壳顶端1侧结构受损</td><td><span class="tag pass">✓ 完成</span></td><td><a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6955592148" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a></td></tr>
+<tr><td>楼梯飞跃</td><td>34</td><td>1m跌落</td><td>右腿先着地1m跌落，左腿限位撞坏</td><td></td><td><a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6955592148" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a></td></tr>
+<tr><td>碰撞测试</td><td>/</td><td>2+3.5+4+4.5+5m/s正面碰撞水泥板</td><td></td><td><span class="tag pass">✓ 完成</span></td><td><a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6984034504" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a></td></tr>
+
+</tbody></table></div></div>
+
+<!-- === SHEET 8 TABLE === -->
+<div class="stitle">📋 8. 问题点汇总和解决方案</div>
+<div class="tw"><div class="tw-inner">
+<table style="min-width:2400px;">
+<thead><tr>
+<th style="width:30px">序号</th><th style="width:45px">时间</th><th style="width:75px">试验Leg</th><th style="width:90px">试验</th><th style="width:55px">SSID</th>
+<th style="width:260px">问题描述</th><th style="width:40px">等级</th><th style="width:45px">视频</th><th style="width:65px">类似问题</th><th style="width:90px">专项问题</th>
+<th style="width:170px">分析进展</th><th style="width:55px">分析人</th><th style="width:35px">模块</th><th style="width:160px">根因</th><th style="width:50px">责任人</th>
+<th style="width:130px">临时措施</th><th style="width:130px">长期措施</th><th style="width:50px">解决时间</th><th style="width:35px">已解决</th><th style="width:45px">备注</th>
+</tr></thead>
+<tbody>
+<tr><td>1</td><td>4.21</td><td>Leg1环境运行</td><td>高温50℃运行<br>+小角度支架老化</td><td>0C6</td><td>0C6：<br>运行23019次小角度老化后停止运行（目标50000次），链路检测ok，log显示RW电机失联，motor_test 右轮丢包率＞0.1%</td><td><span class="tag fatal">致命</span></td><td></td><td>序号2、3、14、15、22问题</td><td>线束弯折断裂专项</td><td>bug单链接：<br><br>--log定位：<br>确认右膝到轮位置断链，因为motor_test是统计你开始运行motor_test到现在的丢包率<br>--根因分析：<br>建议拆机或者飞线连示波器<br><br>【4/21】 结构拆机检查右腿线材<br>   线缆绷得很紧，检查发现线缆内部弯折断裂>>>>膝关节处走线过紧；            <br><br> 【4/25】09E、0CD增加热缩管保护后4/25 18:20开始温循+高温高湿试验验证</td><td>@李力奇</td><td>结构</td><td>膝关节处走线过紧；</td><td>@肖淮杰</td><td>【5/4】热缩管+皮膜油验证</td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>2</td><td>4.18</td><td>Leg1环境运行</td><td>高温50℃运行<br>+小角度支架老化</td><td>09E</td><td>09E：<br>a. 运行18min后停止小角度运行，腿部丢包率为0，陈曦检查无问题。<br>b. 4/18 12:00重启，继续运行56min后自动停止，log显示LW电机失联，实际整机关节丢包率是0<br>c. 4/18 22:24重启，运行343min自动停止，log显示LW电机失联，实际整机关节丢包率是0。4/19 12:50继续运行<br>d. 4/18运行14cycle后停止，链路检测ok，motor_test 丢包率0，LW电机通讯异常</td><td><span class="tag fatal">致命</span></td><td></td><td>序号1、3、14、15、22问题</td><td>线束弯折断裂专项</td><td>--log定位：<br>L1和L2的信号都在正常更新，只有左轮卡了，都发生在膝关节收起来的位置（收纳位置）<br><br><br>【4/21】可靠性转动小腿角度，确定丢包率是否可以复现；>>>>目前未复现<br>【4/21】拆机发现膝盖处，线材夹上；<br><br><br><br>【4/25】09E、0CD增加热缩管保护后4/25 18:20开始温循+高温高湿试验验证</td><td>@王勇</td><td>结构</td><td>膝关节收起来的位置线束破损</td><td>@王勇</td><td>【5/4】热缩管+皮膜油验证</td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>3</td><td>4.21</td><td>Leg1环境运行</td><td>高温50℃运行<br>+小角度支架老化</td><td>0CD</td><td>0CD：<br>运行11886次后停止，链路检测ok，log显示RW电机失联，motor_test 右轮丢包率＞0.1%</td><td><span class="tag fatal">致命</span></td><td></td><td>序号1、2、14、15、22问题</td><td>线束弯折断裂专项</td><td>【4/21】 结构拆机检查右腿线材<br> 拆小腿后才能发现双绞线破损；>>>>膝关节处走线过紧；<br><br><br>【4/25】09E、0CD增加热缩管保护后4/25 18:20开始温循+高温高湿试验验证</td><td>@李力奇</td><td>结构</td><td>膝关节处走线过紧；</td><td>@肖淮杰</td><td>【5/4】热缩管+皮膜油验证</td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>4</td><td>4.21</td><td>Leg2环境存储</td><td>低温-40℃存储</td><td>0BC<br>096</td><td>0BC：线性恢复常温2h+35℃加热1h后拿出，初始无法上电，常温静置3h后正常运行，链路功能ok<br>096：始终无法上电</td><td><span class="tag fatal">致命</span></td><td>/</td><td>暂无</td><td>/</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6983991116" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a><br><br>0BC：电池软件设定最低可放电温度为-17℃，初始无法上电可能是因为实际温度过低；>>>>后来继续实验了，先暂停分析<br><br>096:需要实物分析<br><br>【4/21】 硬件现场检查电路<br>0BC，电池连接器端子pre引脚有铜绿腐蚀；>>>带回去继续分析；</td><td>@Sirius.li(李建宇)<br>@刘小平</td><td>硬件</td><td></td><td>@Sirius.li(李建宇)</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>5</td><td>4.21</td><td>地面老化</td><td>2m/s鹅卵石翻滚</td><td>0D2</td><td>0D2：<br>-4.20后退经过鹅卵石路面后撞网，电池断电<br>-4.21后退经过鹅卵石路面后撞网，第二次电池断电<br>-4.25使用建宇搭的存储功率板mcu数据的黑盒子，3:15自动断电</td><td><span class="tag fatal">致命</span></td><td>4.20：<br>log：飞书群<br>4.21：<br>log：<br>4.25：<br>log：</td><td>问题</td><td>/</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6983879364" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a><br><br>【4/21】 0D2：软件查log，分析问题端倪<br>两次断电无电流异常，尝试复现；<br><br>【4/26】 机器风扇被SD卡槽的尾巴卡死了没有转，怀疑可能是热累积导致X5 超温降频导致异常了。需要@李力奇关注SD卡槽松动问题。@Sirius.li(李建宇)跳跃复现断电</td><td>@Sirius.li(李建宇)@李力奇</td><td>软件/硬件</td><td></td><td>@李力奇</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>6</td><td>4.18</td><td>Leg1环境运行</td><td>高温50℃运行<br>+小角度支架老化</td><td>0CD</td><td>0CD：<br>运行455min后刚上电左髋就不动，9588 同步带轮轴脱落</td><td><span class="tag fatal">致命</span></td><td></td><td>问题7</td><td>同步带电机轴脱落专项</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6983877373" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a><br><br>【4/21】 结构拆机检查髋电机脱落 >>>>同在分析的松脱的现象；<br>【4/25】3pcs减小张紧整机开启温循+高温高湿验证</td><td>@李力奇<br>@王勇</td><td>结构</td><td></td><td>@李力奇</td><td>同步带张紧调松，目前4000次跳跃+温循+高温高湿实验均pass</td><td>两种方案验证：<br>1. 钢同步带齿轴激光焊接电机+648+P0同步带预紧状况<br>2. 热缩管+皮膜油+H电机实心长轴+9588样机<br><br>方案1和2 5/4投入常温大角度老化和环境小角度老化运行</td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>7</td><td>4.18</td><td>Leg4支架老化</td><td>常温运行<br>+大角度老化</td><td>0B1</td><td>0B1：<br>1. 10000次大角度右腿摩擦力矩非常松，拆机发现右髋电机轴脱落，9588胶水疑似脱落，拆机发现残胶碎片。4/18 22:54 更换新髋电机后继续试验<br>2. 4/19 新髋电机进行4506次大角度老化后Fail，新右髋电机轴依然脱出</td><td><span class="tag fatal">致命</span></td><td></td><td>问题6</td><td>同步带电机轴脱落专项</td><td>bug单链接：同问题6<br><br>【4/21】 结构拆机检查髋电机脱落 >>>>同在分析的松脱的现象；<br>【4/25】2pcs减小张紧整机开启常温支架老化验证</td><td>@李力奇<br>@王勇</td><td>结构</td><td></td><td>@李力奇</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>8</td><td>4.18</td><td>Leg1环境运行</td><td>高温50℃运行<br>+小角度支架老化</td><td>0CD</td><td>0CD：<br>运行455min后停止小角度运行，左髋电机PCB超温导致，右髋电机温度70℃左右，比左髋低20℃</td><td><span class="tag fatal">致命</span></td><td></td><td>暂无</td><td>/</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6984025461" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br><br>【4/21】 软件查log，看下左右髋电机的出力有无差异<br>【4/21】初步分析，认为是髋电机同步带脱出，导致摩擦力大，进而导致髋电机发热，导致故障；>>>同髋关节同步带脱落处理</td><td>@李力奇<br>@王勇</td><td>结构</td><td>髋电机同步带脱出，导致摩擦力大，进而导致髋电机发热，导致故障</td><td>@李力奇</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>9</td><td>4.17</td><td>Leg沙坑土坑水坑</td><td>水坑实验</td><td>0DF</td><td>0DF：<br>2m/s和5m/s各自跑了4min功能无异常，8m/s运行1分30s后机器可以开机，但无法站立，运动性能完全丧失</td><td><span class="tag normal">一般</span></td><td></td><td>暂无</td><td>/</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6984053960" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a><br>【4/17】机器给到@李力奇拆机分析，需要分析漏水位置和三防漆防护效果</td><td>@Sirius.li(李建宇)<br>@李力奇</td><td>结构+硬件</td><td></td><td>@李力奇</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>10</td><td>4.18</td><td>Leg9插拔和光老化试验</td><td>SD卡拔插</td><td>0DE<br>076</td><td>0DE、076：<br>- 076：300次拔插后卡槽松动，不影响链路<br>- 0DE：86次拔插后卡槽松动，不影响链路</td><td><span class="tag normal">一般</span></td><td>/</td><td>暂无</td><td>/</td><td></td><td>@李力奇</td><td>结构</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>11</td><td>4.18</td><td>Leg9插拔和光老化试验</td><td>保护盖插拔</td><td>0B4</td><td>0B4：622次装卸后固定柱断裂（卡住后向上拔出，没有太大力）</td><td><span class="tag fatal">致命</span></td><td></td><td>暂无</td><td>/</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6984018989" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br>【4/21】安排设计优化。 金地产品组已经掰坏2pcs，可靠性掰坏1pcs</td><td>@李力奇<br>@王勇</td><td>结构</td><td>设计问题，已改模</td><td>@李力奇</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>12</td><td>4.17</td><td>Leg6飞跃试验</td><td>0.5m飞跃</td><td>0DB<br>0B9</td><td>0DB: 第29次飞跃右目后方螺丝脱落<br>0B9：第33次飞跃左目外壳破裂</td><td><span class="tag fatal">致命</span></td><td></td><td>5m/s正面撞击水泥板第一次右目后方螺丝脱落</td><td>结构强度专项</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6983967825" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a><br><br>【4/21】等加强物料回来测试</td><td>@李力奇<br>@王勇</td><td>结构</td><td>材料结构强度不满足可靠性试验要求</td><td>@李力奇</td><td>1. 不加钛白粉壳+等离子清洗+5520打胶<br>2. 保护壳验证</td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>13</td><td>4.15</td><td>Leg5特技动作寿命</td><td>空翻试验</td><td>09F</td><td>09F(F68S00264A200161)：<br>空翻192次后连续磕地，轮胎磨损严重，小腿盖板脱出；更换新轮胎后连续空翻52次没有出现磕地</td><td><span class="tag fatal">致命</span></td><td></td><td>暂无</td><td>空翻磕地专项</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6983963669" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a><br><br>【4/21】结构优化设计，此处几百次后，轮胎磨损加剧，需要优化；</td><td>@李力奇<br>@王勇</td><td>结构</td><td></td><td>@李力奇</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>14</td><td>4.13</td><td>Leg5特技动作寿命</td><td>原地起跳</td><td>0A3</td><td>0A3：<br>13313次跳起后原地旋转360°，下落后磕地。log显示左轮电机力矩不响应，motor_test显示</td><td><span class="tag fatal">致命</span></td><td></td><td>序号1、2、3、15、22问题</td><td>线束弯折断裂专项</td><td>【4/21】确认软件分析log，是否为左轮电机特殊角度失联；>>>理线状态不是很紧绷，拆机分析为线材损伤，拆小腿后才能检查到电源线破皮；<br><br><br><br><br><br><br><br><br>【4/27】增加热缩管+规范理线，常温大角度4500个循环后RW失联，检查发现热缩管附近线断裂，怀疑是信号线和热缩管反复干涉剪切导致。热缩管附近线束增加皮膜油，继续摸底</td><td>@王勇</td><td>结构</td><td>膝关节收起来的位置线束破损</td><td>@王勇</td><td>【5/4】热缩管+皮膜油验证</td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>15</td><td>4.18</td><td>Leg4支架老化</td><td>常温运行<br>+大角度支架老化</td><td>01F</td><td>01F：<br>10000次大支架老化+ 18513次小角度老化后右小腿无法闭合，运动性能检查无问题</td><td><span class="tag fatal">致命</span></td><td>视频：<br>log：</td><td>序号1、2、3、14、22问题</td><td>线束弯折断裂专项</td><td>log分析：<br>电机没有失联，但膝关节和轮电机直接停止工作不响应力矩了，怀疑MCU重启了。这里显示电压掉到4V了。髋电机走线直连到板端，膝和轮线束损坏的风险较大。<br>拆机分析：拆小腿后才能发现电源线破损</td><td>@王勇</td><td>结构</td><td>膝关节收起来的位置线束破损</td><td>@王勇</td><td>【5/4】热缩管+皮膜油验证</td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>16</td><td>4.21</td><td>Leg4支架老化</td><td>试验后上电检查</td><td>01F</td><td>试验中检查发现上电后电池灯珠不亮，重启恢复</td><td><span class="tag normal">一般</span></td><td></td><td>暂无</td><td>/</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6983914878" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a></td><td>@曹正阳</td><td>软件</td><td></td><td>@何昌昕（itchy）</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>17</td><td>4.21</td><td>地面老化</td><td>低电量空翻</td><td>0D2</td><td>4%电量侧空翻右小腿断裂</td><td><span class="tag fatal">致命</span></td><td>log：</td><td>暂无</td><td>功能安全专项</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6983963158" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a></td><td>@陈曦（JiangU）</td><td>软件</td><td></td><td>@陈曦（JiangU）</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>18</td><td>4.21</td><td>地面老化</td><td>断电造错</td><td>0C1</td><td>机器人小腿卡在网里，强制后退2次，都出现断电</td><td><span class="tag fatal">致命</span></td><td>第二次造错视频：<br>log：</td><td>序号19</td><td>功能安全专项</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6984011359" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a><br><br>两次造错都怀疑是BMS出发过流保护导致（电流大于4A，4s触发保护）</td><td>@Sirius.li(李建宇)</td><td>硬件</td><td>BMS过流保护触发</td><td>@Sirius.li(李建宇)</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>19</td><td>4.21</td><td>地面老化</td><td>断电造错</td><td>0D2</td><td>机器人小腿卡在网里了，让机器人尝试空翻（本来想跳跃挣脱，结果误按成空翻了）机器人断电</td><td><span class="tag fatal">致命</span></td><td>视频：<br>log：</td><td>序号18</td><td>功能安全专项</td><td>bug单链接：同问题18<br><br>怀疑是BMS出发过流保护导致（电流大于4A，4s触发保护）</td><td>@Sirius.li(李建宇)</td><td>硬件</td><td>BMS过流保护触发</td><td>@Sirius.li(李建宇)</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>20</td><td>4.21</td><td>碰撞测试</td><td>2+3.5+4+4.5+5m/s正面碰撞水泥板</td><td>/</td><td></td><td><span class="tag serious">严重</span></td><td>202604-碰撞试验记录</td><td>暂无</td><td>结构强度专项</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6984034504" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a><br>【4/24】云台断联问题，拆开云台检查发现云台4pin线收到挤压，怀疑是机身下壳冲击后形变剪切方向作用于线材导致</td><td>@William（泽泽）<br>@王勇<br>@Bob.wang<br>@李力奇</td><td>结构</td><td></td><td>@李力奇</td><td>不加钛白粉壳+等离子清洗+5520打胶验证5m/s撞击</td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>21</td><td>4.23</td><td>Leg5特技动作寿命</td><td>原地起跳+左空翻测试-同步带张紧调松机器</td><td>02A</td><td>1. 偶发落地后右腿抽搐，跳跃4000次<br>2. 左空翻第196次整机下蹲乱跑，左膝电机卡滞，左轮和左膝电机丢包率100%</td><td><span class="tag fatal">致命</span></td><td>1. 跳跃问题<br><br>2.</td><td>暂无</td><td>/</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6983910390" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a><br><br>【4/24】@李力奇将问题大腿带回金地分析，怀疑是齿轮箱问题<br>【4/28】同步带调松整机空翻200次后齿轮箱卡滞原因：线束卷入转子内和转子干涉，线束破皮导致</td><td>@李力奇</td><td>结构</td><td>线束卷入转子内和转子干涉，线束破皮导致</td><td>@李力奇</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>22</td><td>4.23</td><td>Leg4支架老化</td><td>常温运行<br>+大角度老化</td><td>0C9</td><td>10000次大支架老化+ 89144次小角度老化后右轮+右膝失联</td><td><span class="tag fatal">致命</span></td><td></td><td>序号1、2、3、14、15问题</td><td>线束弯折断裂专项</td><td>【4/24】只拆盖板，发现右轮理线盘线束刮擦，机器给@William（泽泽）带回威新拆机分析<br><br><br><br><br><br>【4/25】2pcs减小张紧整机开启常温支架老化验证</td><td>@王勇</td><td>结构</td><td>膝关节处走线过紧；</td><td>@王勇</td><td>【5/4】热缩管+皮膜油验证</td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>23</td><td>4.26</td><td>地面老化</td><td>1.5m/s鹅卵石翻滚</td><td>0C1</td><td>-4.26 第8977次前进后退循环后，磕到鹅卵石垫断电，电池过流次数+1</td><td><span class="tag fatal">致命</span></td><td></td><td>序号5、24</td><td>整机运动断电专项</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6984013717" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a></td><td>@Sirius.li(李建宇)</td><td>硬件</td><td></td><td>@Sirius.li(李建宇)</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>24</td><td>4.26</td><td>地面老化</td><td>2m/s鹅卵石翻滚</td><td>0C5</td><td>- 4.25 第463次前进后退循环后，撞防护网断电<br>- 4.28 第714cycle前进后退，前进翻滚后在鹅卵石前面无法起身然后一到两秒钟后断电，电池过流次数+1</td><td><span class="tag fatal">致命</span></td><td></td><td>序号5、23</td><td>整机运动断电专项</td><td></td><td>@Sirius.li(李建宇)</td><td>硬件</td><td></td><td>@Sirius.li(李建宇)</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>25</td><td>4.28</td><td>地面老化</td><td>2m/s鹅卵石翻滚</td><td>0C5</td><td>- 0C5 4.28 13:00 无法起身（累计运行15h），L1-L2-LW 全部丢包率超过0.1%，小腿拆开后发现电源线有破皮，其余目视检查没有发现破皮或折损线性</td><td><span class="tag fatal">致命</span></td><td></td><td></td><td>线束弯折断裂专项</td><td>【4/28】拆机检查，电源负线不拆小腿就能看到破皮，电源正线拆小腿发现破皮<br><br><br><br><br><br>【4/30】把轮电机拆除，排除他对总线的干扰，运动膝和髋，髋和膝丢包率恢复0%，结合膝到轮走线破皮的问题，分析原因主要在于破皮<br>【5/6】下午14:00继续运行</td><td>@王勇</td><td>结构</td><td>膝关节处走线过紧；</td><td>@王勇</td><td>【5/4】热缩管+皮膜油验证</td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>26</td><td>5.4</td><td>地面老化</td><td>2m/s鹅卵石翻滚</td><td>071</td><td>—071 5.4 连续多次电池断电，也出现2次电池没断电但是app断联导致的趴窝不起（14:35和15:32，标红）<br>1. 11:25 后退遇到鹅卵石翻滚电池断电，过流显示硬1软1 (之前过流保护次数只显示1)；<br>2. 11:50 翻滚后退时电池断电，过流显示硬2软4 (之前过流保护次数只显示4)；<br>3. 13:27 电池断电，过流显示硬2软1 (之前过流保护次数显示硬1软1)；<br>4. 14:08 电池断电，过流显示硬4软4 (之前过流保护次数显示硬2软4)；<br>5. 14:18 电池断电<br>6. 14:23 app&电池无断联断电，后退翻滚倒地不起<br>7. 14:35 前进时app断联倒地，无法起身<br>8. 14:58 电池断电，过流显示硬6软4 (之前过流保护次数显示硬4软4)；<br>9. 15:32 后退遇到鹅卵石翻滚，app断联倒地<br>10. 15:50 蹲起时电池断电，过流显示硬4软4 (之前过流保护次数显示硬2软4)；<br>11. 15:59 蹲起时电池断电，过流显示4(之前过流保护次数显示3)；<br>12. 16:02 前进翻滚时电池断电，过流保护次数相比之前加1；<br>13. 16:26  后退遇到鹅卵石翻滚，电池断电，过流保护次数相比之前加1；<br><br>—更换0B9整机，5.4 18:00运行，5.6 2:12 靠网蹲起断电，电池硬件过流次数增加1，确认是过流导致</td><td><span class="tag fatal">致命</span></td><td>地面老化电池过流保护登记表</td><td></td><td>线束弯折断裂专项</td><td>【5/6】071整机给到@刘小平，拆机检查发现是左腿K到功率板的电源正和电源负破皮，短路触发过流保护导致，怀疑2次电池没断电但是趴窝是因为丢包率过高导致整机失去控制</td><td>@王勇</td><td>结构</td><td>膝到功率板走线过长导致</td><td>@王勇</td><td>【5/4】热缩管+皮膜油验证</td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>27</td><td>5.4</td><td>支架老化</td><td>常温大角度支架老化<br>-钢同步带电机轴+激光焊接验证</td><td>021</td><td>屏蔽左右轮电机（控制指令强制发 0，且不检测失联和错误码），常温大角度运行711循环后fail，log显示R2电机失联</td><td><span class="tag fatal">致命</span></td><td></td><td></td><td></td><td></td><td>@王勇</td><td>结构</td><td></td><td>@王勇</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>28</td><td>5.6</td><td>支架老化</td><td>常温大角度支架老化<br>-热缩管+皮膜油+长轴+9588</td><td>0C6</td><td>屏蔽左右轮电机（控制指令强制发 0，且不检测失联和错误码），常温大角度运行2248循环后左小腿无法收回。运动检查，跳跃后左小腿脱出无法收回，左膝关节角度异常，怀疑是太阳齿轴松脱</td><td><span class="tag fatal">致命</span></td><td></td><td></td><td></td><td></td><td>@王勇</td><td>结构</td><td></td><td>@王勇</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>29</td><td>4.11</td><td>Leg6飞跃试验</td><td>楼梯飞跃</td><td>035</td><td>云台内部风扇电流声(风扇不工作)</td><td><span class="tag serious">严重</span></td><td></td><td>问题5<br>问题30</td><td>云台结构问题</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6955535691" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br><br>【4/13】风扇有个柱子断裂，卡在风扇里了。检查发现云台内部里有残片</td><td>@李力奇</td><td>结构</td><td></td><td>@李力奇</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>30</td><td>4.17</td><td>跌落测试</td><td>1m跌落</td><td>034</td><td>跌落后拆机，问题如下：<br>1. 1pcs云台固定螺钉侧边结构件受损<br><br><br><br><br>2. 云台下壳对称两端结构受损<br><br><br><br>3. 云台上壳顶端1侧结构受损</td><td><span class="tag serious">严重</span></td><td>/</td><td>问题29</td><td>云台结构问题</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6955592148" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br>【5/6】待结构更新是否有针对性的改善措施</td><td>@李力奇</td><td>结构</td><td></td><td>@李力奇</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>31</td><td>4.7</td><td>Leg5特技动作寿命</td><td>原地起跳</td><td>057<br>0A5</td><td>3pcs整机原地起跳试验中出现小腿顶部结构件断裂问题</td><td><span class="tag fatal">致命</span></td><td>/</td><td>/</td><td>原地起跳小腿断裂专项</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6941981008" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br><br>【5/6】结构件修模后回归验证，目前没有拿到样品测试</td><td>@李力奇</td><td>结构</td><td></td><td>@李力奇</td><td>结构件修模后回归验证</td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>32</td><td>4.1</td><td>Leg5特技动作寿命</td><td>原地起跳</td><td>016<br>0A3<br>0C6</td><td>2pcs整机原地起跳试验中出现太阳齿轴松脱的问题，其中：<br>1. 016撞限位跳跃523次异常；<br>2. 0A3不撞限位跳跃19530次异常；<br><br>5/4疑似9588改善的样品0C6，常温大角度老化实验，仍出现轴松脱现象，需要@王勇确认</td><td><span class="tag fatal">致命</span></td><td></td><td>/</td><td>原地起跳太阳齿轴轴打滑专项</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6936541485" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br>【4/9】9588单组份结构胶，80°C/30min工艺验证<br>【5/4】0C6常温大角度老化2248循环后左小腿无法收回，左膝关节角度异常，疑似太阳齿轴松脱</td><td>@李力奇</td><td>结构</td><td></td><td>@李力奇</td><td>【4/9】9588单组份结构胶，80°C/30min工艺验证</td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>33</td><td>4.12</td><td>Leg5特技动作寿命</td><td>原地起跳</td><td>0A3</td><td>0A3机器跳跃7800次后，小腿无法伸缩，检查发现超温，不断电时右小腿收纳阻力很大。膝关节电机超温。不断电检查发现一侧小膝电机仍然输出力矩，一侧无输出</td><td><span class="tag serious">严重</span></td><td></td><td>/</td><td>功能安全专项</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6955634611" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a></td><td>@吴振</td><td>电机</td><td></td><td>@吴振</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>34</td><td>4.11</td><td>Leg5特技动作寿命</td><td>原地起跳+楼梯翻滚+原地跌落</td><td>053<br>057<br>025<br>03A</td><td>原地起跳+楼梯翻滚+原地跌落都会出现大腿超声焊接位置开裂</td><td><span class="tag fatal">致命</span></td><td>/</td><td>/</td><td>超声焊接断裂专项</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6941322185" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br><br>【4/28】使用超声焊接加强的样品：<br>1pcs：7级楼梯30次+9级楼梯30次+11级楼梯30次+13级楼梯30次+15级楼梯10次均无超声焊接断裂问题<br>1pcs：直接17级台阶翻滚，第19次翻滚大腿超声焊接开裂</td><td>@李力奇</td><td>结构</td><td>超声焊接初始高度不满足可靠性试验要求导致</td><td>@李力奇</td><td>/</td><td>高度加高</td><td>4.29</td><td><span class="tag pass">✓</span></td><td></td></tr>
+<tr><td>35</td><td>4.17</td><td>跌落测试</td><td>1m跌落</td><td>034</td><td>右腿先着地1m跌落，左腿限位失效</td><td><span class="tag fatal">致命</span></td><td></td><td>/</td><td>限位断裂专项</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6955592148" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a><br><br>【4.29】限位加厚的2pcs整机，在10000次模拟起身撞前限位的基础上：<br>             0BA：左腿前限位1017次撞坏，左腿后限位797次撞坏，其余无问题；<br>             056：右腿后限位3468次撞坏，其余无问题；</td><td>@李力奇</td><td>结构</td><td>限位结构强度不满足可靠性试验要求导致</td><td>@李力奇</td><td>/</td><td>限位加厚</td><td>4.29</td><td><span class="tag pass">✓</span></td><td></td></tr>
+<tr><td>36</td><td>4.6</td><td>Leg5特技动作寿命</td><td>原地起跳</td><td>012<br>053<br>057</td><td>3pcs机器都有出现跳跃后，小腿夹角突然变小，机身站立时整机高度突然向下的问题</td><td><span class="tag serious">严重</span></td><td>见bug单</td><td>/</td><td>整机高度突然变低专项</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6943351095" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a></td><td>@陈曦（JiangU）</td><td>软件</td><td></td><td>@何昌昕（itchy）</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>37</td><td>4.13</td><td>Leg5特技动作寿命</td><td>原地起跳</td><td>0A3<br>0A5</td><td>2pcs机器存在出现跳跃后，单侧小腿卡滞现象，导致电机侧翻。侧翻后电机角度检查无问题</td><td><span class="tag serious">严重</span></td><td>见bug单</td><td>/</td><td>跳跃一定次数后小腿卡滞专项</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6955577165" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a></td><td>@陈曦（JiangU）<br>@李力奇</td><td>软件<br>结构</td><td></td><td>@何昌昕（itchy）</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>38</td><td>4.11</td><td>Leg6飞跃试验</td><td>楼梯飞跃</td><td>035</td><td>收纳状态起身时，云台快速甩头大腿，无法起身</td><td><span class="tag serious">严重</span></td><td>见bug单</td><td>问题39</td><td>起身云台快速旋转打腿专项</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/hard_issue/detail/6955650621" target="_blank">https://project.feishu.cn/mondo-lz100/ha...</a></td><td>@陈曦（JiangU）</td><td>软件</td><td></td><td>@何昌昕（itchy）</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>39</td><td>4.11</td><td>Leg5特技动作寿命</td><td>原地起跳</td><td>0A5</td><td>收纳状态起身时，云台快速甩头大腿，无法起身</td><td><span class="tag serious">严重</span></td><td>见bug单</td><td>问题38</td><td>起身云台快速旋转打腿专项</td><td>bug单链接：同问题38</td><td>@陈曦（JiangU）</td><td>软件</td><td></td><td>@何昌昕（itchy）</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+<tr><td>40</td><td>4.28</td><td>Leg2环境存储</td><td>高温高湿存储</td><td>0CA</td><td>整机插上电池可以充电，但是无法开机，无法进行链路检测以及运动性能检测</td><td><span class="tag fatal">致命</span></td><td></td><td>/</td><td>/</td><td>bug单链接：<a href="https://project.feishu.cn/mondo-lz100/6874681bb5f64d323db889e2/detail/6984004557" target="_blank">https://project.feishu.cn/mondo-lz100/68...</a><br>【5/6】拆机检查发现功率板电阻虚焊，属于生产贴片问题</td><td>@Sirius.li(李建宇)</td><td>硬件</td><td>功率板贴片时，电阻虚焊</td><td>@肖淮杰</td><td></td><td></td><td></td><td><span class="tag fail">✗</span></td><td></td></tr>
+
+</tbody></table></div></div>
+
+<div class="footer">P0 整机可靠性试验报告 · Generated 2026.05.07 · Data: P0--整机可靠性试验.xlsx</div>
+</div>
+</body>
+</html>
